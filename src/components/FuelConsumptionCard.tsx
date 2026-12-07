@@ -18,7 +18,8 @@ export default function FuelConsumptionCard({ automobile, canDelete }: Props) {
       <Link to={fuelFeedPath(automobile.id)}>
         <div className="card-photo">
           <FuelImage key={automobile.image_url} source={automobile.image_url} name={automobile.name} />
-          <span className="likes" aria-label={`${automobile.likes_count} отметок нравится`}>
+          <span className={automobile.liked ? "likes is-liked" : "likes"}
+            aria-label={`${automobile.likes_count} отметок нравится`}>
             <CarIcon name="heart" />
             {automobile.likes_count}
           </span>
@@ -30,6 +31,7 @@ export default function FuelConsumptionCard({ automobile, canDelete }: Props) {
             <strong>{formatFuel(automobile.consumption_rate)}</strong>
             <span>л/100 км</span>
           </p>
+          <span className="fuel-card-details">Подробнее</span>
         </Card.Body>
       </Link>
       {canDelete && (

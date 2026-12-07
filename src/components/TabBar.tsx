@@ -2,6 +2,7 @@ import { Nav, Navbar } from "react-bootstrap";
 import { Link, useLocation } from "react-router-dom";
 import { FUEL_DRAFT, FUEL_FEED, FUEL_LOGIN, FUEL_TILES } from "../Routes";
 import CarIcon from "./CarIcon";
+import { mockOnly } from "../deployment";
 
 interface Props {
   authenticated: boolean;
@@ -27,7 +28,7 @@ export default function TabBar({ authenticated, onLogout }: Props) {
         {authenticated ? (
           <Nav.Link as={Link} active={pathname === FUEL_DRAFT} to={FUEL_DRAFT}>{addTab}</Nav.Link>
         ) : (
-          <Nav.Link as="button" type="button" disabled title="Войдите, чтобы добавить автомобиль">{addTab}</Nav.Link>
+          <Nav.Link as="button" type="button" disabled title={mockOnly ? "Доступно в локальной версии" : "Войдите, чтобы добавить автомобиль"}>{addTab}</Nav.Link>
         )}
         <Nav.Link as={Link} active={pathname === FUEL_TILES} to={FUEL_TILES}>
           <span className="tab-icon"><CarIcon name="tiles" /></span>
@@ -35,6 +36,8 @@ export default function TabBar({ authenticated, onLogout }: Props) {
         </Nav.Link>
         {authenticated ? (
           <Nav.Link as="button" type="button" onClick={onLogout}>{authTab}</Nav.Link>
+        ) : mockOnly ? (
+          <Nav.Link as="button" type="button" disabled title="Доступно в локальной версии">{authTab}</Nav.Link>
         ) : (
           <Nav.Link as={Link} active={pathname === FUEL_LOGIN} to={FUEL_LOGIN}>{authTab}</Nav.Link>
         )}

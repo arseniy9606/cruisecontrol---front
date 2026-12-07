@@ -1,6 +1,8 @@
 import { useState } from "react";
-export const DEFAULT_IMAGE = "/DefaultImage.jpg";
-export const DEFAULT_VIDEO = "/DefaultVideo.mp4";
+import { publicFile } from "../deployment";
+
+export const DEFAULT_IMAGE = publicFile("DefaultImage.jpg");
+export const DEFAULT_VIDEO = publicFile("DefaultVideo.mp4");
 interface Props {
   source: string;
   name: string;

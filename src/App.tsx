@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 import { clearFuelJwt, fuelAuthHeaders, fuelRequestError, fuelUserHttp } from "./api";
 import { FUEL_DRAFT, FUEL_FEED, FUEL_LOGIN, FUEL_TILES } from "./Routes";
 import TabBar from "./components/TabBar";
+import { mockOnly } from "./deployment";
 import FuelDraftPage from "./pages/FuelDraftPage";
 import FuelFeedPage from "./pages/FuelFeedPage";
 import FuelLoginPage from "./pages/FuelLoginPage";
@@ -53,8 +54,12 @@ export default function App() {
         <Routes>
           <Route path={FUEL_TILES} element={<FuelTilesPage />} />
           <Route path={`${FUEL_FEED}/:id?`} element={<FuelFeedPage />} />
-          <Route path={FUEL_DRAFT} element={authenticated ? <FuelDraftPage /> : <Navigate to={FUEL_LOGIN} replace />} />
-          <Route path={FUEL_LOGIN} element={authenticated ? <Navigate to={FUEL_TILES} replace /> : <FuelLoginPage />} />
+          {!mockOnly && (
+            <>
+              <Route path={FUEL_DRAFT} element={authenticated ? <FuelDraftPage /> : <Navigate to={FUEL_LOGIN} replace />} />
+              <Route path={FUEL_LOGIN} element={authenticated ? <Navigate to={FUEL_TILES} replace /> : <FuelLoginPage />} />
+            </>
+          )}
           <Route path="*" element={<Navigate to={FUEL_TILES} replace />} />
         </Routes>
         <TabBar authenticated={authenticated} onLogout={logout} />

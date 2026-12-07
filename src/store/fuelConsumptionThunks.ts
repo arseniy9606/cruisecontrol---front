@@ -9,6 +9,7 @@ import {
 import type { ApiPublicationRequest } from "../api/generated/FuelConsumptionsApi";
 import { FUEL_CONSUMPTIONS_MOCK } from "../modules/mock";
 import type { FuelRootState } from "./index";
+import { mockOnly } from "../deployment";
 
 const fuelThunk = createAsyncThunk.withTypes<{ state: FuelRootState; rejectValue: string }>();
 const statusIs = (error: unknown, status: number) =>
@@ -21,6 +22,12 @@ export const loadFuelConsumptions = fuelThunk(
     const { minimum, maximum } = fuelConsumptions.appliedRange;
     const consumption_min = minimum === "" ? undefined : Number(minimum);
     const consumption_max = maximum === "" ? undefined : Number(maximum);
+    const filterMock = () => FUEL_CONSUMPTIONS_MOCK.filter(({ consumption_rate }) =>
+      (consumption_min === undefined || consumption_rate >= consumption_min) &&
+      (consumption_max === undefined || consumption_rate <= consumption_max),
+    );
+    if (mockOnly) return filterMock();
+
     try {
       const { data } = await fuelConsumptionApi.listFuelConsumptions(
         { consumption_min, consumption_max }, { signal },
@@ -28,10 +35,7 @@ export const loadFuelConsumptions = fuelThunk(
       return data.map(readFuelConsumption);
     } catch (error) {
       if (!fuelUser.login && isFuelBackendUnavailable(error)) {
-        return FUEL_CONSUMPTIONS_MOCK.filter(({ consumption_rate }) =>
-          (consumption_min === undefined || consumption_rate >= consumption_min) &&
-          (consumption_max === undefined || consumption_rate <= consumption_max),
-        );
+        return filterMock();
       }
       return rejectWithValue(fuelRequestError(error, "Не удалось загрузить автомобили."));
     }
@@ -40,9 +44,17 @@ export const loadFuelConsumptions = fuelThunk(
 
 type FuelFeedQuery = { id?: number; next?: boolean };
 
+function mockFeed({ id, next }: FuelFeedQuery) {
+  const first = FUEL_CONSUMPTIONS_MOCK[0];
+  if (id === undefined) return first;
+  if (next) return FUEL_CONSUMPTIONS_MOCK.find((car) => car.id > id) ?? first;
+  return FUEL_CONSUMPTIONS_MOCK.find((car) => car.id === id) ?? null;
+}
+
 export const loadFuelConsumptionFeed = fuelThunk(
   "fuelConsumptions/loadFeed",
   async (query: FuelFeedQuery, { getState, signal, rejectWithValue }) => {
+    if (mockOnly) return mockFeed(query);
     try {
       let response;
       try {
@@ -55,13 +67,7 @@ export const loadFuelConsumptionFeed = fuelThunk(
       return readFuelConsumption(response.data);
     } catch (error) {
       if (!getState().fuelUser.login && isFuelBackendUnavailable(error)) {
-        const requestedId = query.id;
-        if (query.next && requestedId !== undefined) {
-          return FUEL_CONSUMPTIONS_MOCK.find(({ id }) => id > requestedId) ?? FUEL_CONSUMPTIONS_MOCK[0];
-        }
-        return query.id === undefined
-          ? FUEL_CONSUMPTIONS_MOCK[0]
-          : FUEL_CONSUMPTIONS_MOCK.find(({ id }) => id === query.id) ?? null;
+        return mockFeed(query);
       }
       if (statusIs(error, 404)) return null;
       return rejectWithValue(fuelRequestError(error, "Не удалось загрузить ленту."));

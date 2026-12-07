@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages && node scripts/build-pages.mjs",
     "preview": "vite preview",
+    "certs": "node scripts/create-certs.mjs",
+    "start:https": "vite preview --mode lan",
     "check": "tsc --noEmit",
     "generate-api": "node scripts/generate-api.mjs"
   },

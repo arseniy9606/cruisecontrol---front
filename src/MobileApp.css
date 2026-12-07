@@ -4,6 +4,8 @@
   --cars-ink: #21201f;
   --cars-muted: #73716d;
   --cars-surface: #f5f4f2;
+  --app-width: 1200px;
+  --feed-width: 840px;
   --nav-height: 85px;
   font-synthesis: none;
 }
@@ -41,7 +43,7 @@ input:focus-visible {
   outline-offset: 3px;
 }
 .mobile-app {
-  max-width: 430px;
+  max-width: var(--app-width);
   min-height: 100dvh;
   margin: auto;
   background: #fff;
@@ -49,7 +51,7 @@ input:focus-visible {
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 .tiles-page {
-  padding: 28px 22px 24px;
+  padding: 28px clamp(16px, 4vw, 40px) 24px;
 }
 .eyebrow {
   font-size: 10px;
@@ -78,6 +80,7 @@ h2 {
   flex-shrink: 0;
 }
 .fuel-filter {
+  max-width: 440px;
   padding: 18px;
   border-radius: 22px;
   background: var(--cars-surface);
@@ -242,7 +245,7 @@ h2 {
   box-shadow: 0 8px 16px #21201f14;
 }
 .card-photo {
-  height: 141px;
+  aspect-ratio: 4 / 3;
   position: relative;
   background: #d8d8d4;
 }
@@ -267,6 +270,18 @@ h2 {
 .likes .car-icon {
   width: 14px;
   height: 14px;
+}
+.likes.is-liked .car-icon {
+  color: #a42b35;
+  fill: currentColor;
+}
+.fuel-card-details {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .fuel-card .card-body {
   padding: 12px 11px 14px;
@@ -300,7 +315,7 @@ h2 {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(100%, 430px);
+  width: min(100%, var(--app-width));
   height: calc(var(--nav-height) + env(safe-area-inset-bottom));
   padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
   background: #fff;
@@ -310,9 +325,9 @@ h2 {
 .tab-bar > .car-tab-items {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: 100%;
+  width: min(100%, 560px);
   height: 100%;
-  margin: 0;
+  margin: 0 auto;
 }
 .tab-bar .nav-link {
   display: flex;
@@ -367,7 +382,9 @@ h2 {
 .feed-page {
   position: relative;
   isolation: isolate;
-  min-height: 540px;
+  width: min(100%, var(--feed-width));
+  margin-inline: auto;
+  min-height: 380px;
   height: calc(100dvh - var(--nav-height) - env(safe-area-inset-bottom));
   color: #fff;
   overflow: hidden;
@@ -405,7 +422,7 @@ h2 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: clamp(9px, 2.5dvh, 22px);
   text-align: center;
 }
 .feed-facts > div {
@@ -457,7 +474,7 @@ h2 {
   font-size: 13px;
   line-height: 1.45;
   margin: 0;
-  max-height: 260px;
+  max-height: min(260px, 34dvh);
   overflow: auto;
 }
 .clamped {
@@ -504,9 +521,37 @@ h2 {
 .feed-empty {
   padding: 60px 20px;
 }
-@media (min-width: 600px) {
-  .mobile-app {
-    box-shadow: 0 0 50px #0000000b;
+@media (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .fuel-card .card-body {
+    padding: 16px;
+  }
+  .fuel-card h2 {
+    font-size: 16px;
+  }
+  .feed-description {
+    left: 32px;
+    bottom: 32px;
+  }
+  .feed-description h1 {
+    font-size: 36px;
+  }
+  .feed-description p {
+    font-size: 15px;
+  }
+}
+@media (min-width: 1024px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .feed-page {
+    margin-top: 20px;
+    height: calc(100dvh - var(--nav-height) - env(safe-area-inset-bottom) - 40px);
+    border-radius: 22px;
   }
 }
 @media (max-width: 350px) {
@@ -516,9 +561,6 @@ h2 {
   }
   h1 {
     font-size: 29px;
-  }
-  .card-photo {
-    height: 120px;
   }
   .feed-description {
     left: 16px;
@@ -542,7 +584,9 @@ h2 {
 }
 
 .fuel-form-page {
-  padding: 28px 22px 24px;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  padding: 28px clamp(16px, 4vw, 28px) 24px;
 }
 .fuel-form {
   display: grid;
@@ -556,6 +600,7 @@ h2 {
   font-weight: 700;
 }
 .fuel-form .form-control {
+  min-width: 0;
   border-radius: 10px;
   border-color: #dad8d4;
 }
@@ -589,7 +634,9 @@ h2 {
   display: grid;
   justify-items: center;
   gap: 6px;
-  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
   color: white;
   text-decoration: none;
 }
@@ -615,7 +662,7 @@ h2 {
   position: fixed;
   z-index: 20;
   inset: 0;
-  width: min(100%, 430px);
+  width: min(100%, var(--app-width));
   margin-inline: auto;
   display: grid;
   place-items: center;
