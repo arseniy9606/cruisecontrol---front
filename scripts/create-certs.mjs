@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID, X509Certificate } from "node:crypto";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isIP } from "node:net";
 import { resolve } from "node:path";
 
@@ -34,6 +35,7 @@ subjectKeyIdentifier = hash
 `);
     openssl("req", "-x509", "-nodes", "-newkey", "rsa:2048", "-sha256", "-days", "365",
       "-config", "ca.cnf", "-keyout", "local-ca.key", "-out", "local-ca.crt");
+    chmodSync(resolve(temp, "local-ca.key"), 0o600);
     renameSync(resolve(temp, "local-ca.key"), rootKey);
     renameSync(resolve(temp, "local-ca.crt"), rootCert);
   }
@@ -48,10 +50,37 @@ subjectAltName = DNS:localhost,IP:127.0.0.1,IP:${ip}
   openssl("x509", "-req", "-in", "lan.csr", "-sha256", "-days", "90",
     "-CA", rootCert, "-CAkey", rootKey, "-CAserial", "local-ca.srl", "-CAcreateserial",
     "-extfile", "lan.cnf", "-out", "lan.crt");
+  chmodSync(resolve(temp, "lan.key"), 0o600);
   renameSync(resolve(temp, "lan.key"), resolve(certs, "lan.key"));
   renameSync(resolve(temp, "lan.crt"), resolve(certs, "lan.crt"));
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
+
+chmodSync(rootKey, 0o600);
+const certificate = new X509Certificate(readFileSync(rootCert));
+writeFileSync(resolve(certs, "cruisecontrol.mobileconfig"), `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadVersion</key><integer>1</integer>
+  <key>PayloadIdentifier</key><string>local.cruisecontrol.ca</string>
+  <key>PayloadUUID</key><string>${randomUUID()}</string>
+  <key>PayloadDisplayName</key><string>CruiseControl Local CA</string>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key><string>com.apple.security.root</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>PayloadIdentifier</key><string>local.cruisecontrol.ca.certificate</string>
+      <key>PayloadUUID</key><string>${randomUUID()}</string>
+      <key>PayloadDisplayName</key><string>CruiseControl Local CA</string>
+      <key>PayloadContent</key><data>${certificate.raw.toString("base64")}</data>
+    </dict>
+  </array>
+</dict>
+</plist>
+`);
 
 console.log(`https://${ip}:3000`);
