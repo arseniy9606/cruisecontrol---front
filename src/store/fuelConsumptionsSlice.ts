@@ -1,5 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { mockOnly } from "../deployment";
 import type { FuelConsumption, FuelConsumptionRange } from "../modules/fuel_consumptions";
+import { readPwaFilter } from "../modules/pwaPreferences";
 import {
   createFuelConsumptionDraft,
   deleteFuelConsumption,
@@ -12,6 +14,7 @@ import {
 import { fuelUserLoggedIn, fuelUserLoggedOut } from "./fuelUserSlice";
 
 export const emptyFuelRange: FuelConsumptionRange = { minimum: "", maximum: "" };
+const initialRange = (mockOnly ? readPwaFilter() : undefined) ?? emptyFuelRange;
 interface FuelConsumptionsState {
   filterRange: FuelConsumptionRange;
   appliedRange: FuelConsumptionRange;
@@ -21,8 +24,8 @@ interface FuelConsumptionsState {
   draftLoaded: boolean;
 }
 const initialState: FuelConsumptionsState = {
-  filterRange: emptyFuelRange,
-  appliedRange: emptyFuelRange,
+  filterRange: initialRange,
+  appliedRange: initialRange,
   automobiles: null,
   feedAutomobile: null,
   draftAutomobile: null,

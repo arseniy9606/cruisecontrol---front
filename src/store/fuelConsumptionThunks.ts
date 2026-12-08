@@ -8,6 +8,7 @@ import {
 } from "../api";
 import type { ApiPublicationRequest } from "../api/generated/FuelConsumptionsApi";
 import { FUEL_CONSUMPTIONS_MOCK } from "../modules/mock";
+import { savePwaLike, withPwaLike } from "../modules/pwaPreferences";
 import type { FuelRootState } from "./index";
 import { mockOnly } from "../deployment";
 
@@ -26,7 +27,7 @@ export const loadFuelConsumptions = fuelThunk(
       (consumption_min === undefined || consumption_rate >= consumption_min) &&
       (consumption_max === undefined || consumption_rate <= consumption_max),
     );
-    if (mockOnly) return filterMock();
+    if (mockOnly) return filterMock().map(withPwaLike);
 
     try {
       const { data } = await fuelConsumptionApi.listFuelConsumptions(
@@ -54,7 +55,10 @@ function mockFeed({ id, next }: FuelFeedQuery) {
 export const loadFuelConsumptionFeed = fuelThunk(
   "fuelConsumptions/loadFeed",
   async (query: FuelFeedQuery, { getState, signal, rejectWithValue }) => {
-    if (mockOnly) return mockFeed(query);
+    if (mockOnly) {
+      const car = mockFeed(query);
+      return car && withPwaLike(car);
+    }
     try {
       let response;
       try {
@@ -130,6 +134,11 @@ export const deleteFuelConsumption = fuelThunk(
 export const setFuelConsumptionLike = fuelThunk(
   "fuelConsumptions/setLike",
   async ({ id, liked }: { id: number; liked: boolean }, { rejectWithValue }) => {
+    if (mockOnly) {
+      const car = FUEL_CONSUMPTIONS_MOCK.find((automobile) => automobile.id === id);
+      return car ? savePwaLike(car, liked) : rejectWithValue("Автомобиль не найден.");
+    }
+
     try {
       const { data } = await fuelConsumptionApi.setFuelConsumptionLike(id, { liked: liked ? 1 : 0 });
       return readFuelConsumption(data);

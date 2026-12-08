@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import type { FuelConsumptionRange } from "../modules/fuel_consumptions";
+import { mockOnly } from "../deployment";
 import ConsumptionFilter from "../components/ConsumptionFilter";
 import FuelConsumptionCard from "../components/FuelConsumptionCard";
 import { useFuelDispatch, useFuelSelector } from "../store";
 import { applyFuelFilterRange } from "../store/fuelConsumptionsSlice";
-import { loadFuelConsumptions } from "../store/fuelConsumptionThunks";
+import { loadFuelConsumptions, setFuelConsumptionLike } from "../store/fuelConsumptionThunks";
 
 export default function FuelTilesPage() {
   const dispatch = useFuelDispatch();
@@ -42,7 +43,11 @@ export default function FuelTilesPage() {
       {automobiles && (automobiles.length ? (
         <div className="tiles">
           {automobiles.map((automobile) => (
-            <FuelConsumptionCard key={automobile.id} automobile={automobile} canDelete={!!login && automobile.is_owner} />
+            <FuelConsumptionCard key={automobile.id} automobile={automobile}
+              canDelete={!!login && automobile.is_owner}
+              onLike={mockOnly ? () => dispatch(setFuelConsumptionLike({
+                id: automobile.id, liked: !automobile.liked,
+              })) : undefined} />
           ))}
         </div>
       ) : (

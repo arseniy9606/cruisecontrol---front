@@ -20,6 +20,11 @@ createRoot(document.getElementById("root")!).render(
 
 if (mockOnly && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register(publicFile("service-worker.js")).catch(console.error);
+    const serviceWorkers = navigator.serviceWorker;
+    const hadController = serviceWorkers.controller !== null;
+    if (hadController) {
+      serviceWorkers.addEventListener("controllerchange", () => window.location.reload(), { once: true });
+    }
+    serviceWorkers.register(publicFile("service-worker.js"), { updateViaCache: "none" }).catch(console.error);
   });
 }

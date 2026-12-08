@@ -54,17 +54,4 @@ export const fuelConsumptionFixtures: FuelConsumption[] = [
     liked: false,
     likes_count: 21,
   },
-  {
-    id: 5,
-    name: "Автомобиль без медиа",
-    description:
-      "Учебная карточка: изображение и видео не заполнены. Приложение подставляет локальные файлы по умолчанию.",
-    consumption_rate: 8.5,
-    fuel_tank_volume: 55,
-    image_url: "",
-    video_url: "",
-    is_owner: false,
-    liked: false,
-    likes_count: 0,
-  },
 ];

@@ -275,6 +275,13 @@ h2 {
   color: #a42b35;
   fill: currentColor;
 }
+.fuel-tile-like {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  border: 0;
+  color: inherit;
+}
 .fuel-card-details {
   display: inline-block;
   margin-top: 8px;

@@ -10,19 +10,21 @@ import DeleteFuelConsumptionButton from "./DeleteFuelConsumptionButton";
 interface Props {
   automobile: FuelConsumption;
   canDelete: boolean;
+  onLike?: () => void;
 }
 
-export default function FuelConsumptionCard({ automobile, canDelete }: Props) {
+export default function FuelConsumptionCard({ automobile, canDelete, onLike }: Props) {
+  const likesClass = automobile.liked ? "likes is-liked" : "likes";
+  const likes = <><CarIcon name="heart" />{automobile.likes_count}</>;
+
   return (
     <Card className="fuel-card">
       <Link to={fuelFeedPath(automobile.id)}>
         <div className="card-photo">
           <FuelImage key={automobile.image_url} source={automobile.image_url} name={automobile.name} />
-          <span className={automobile.liked ? "likes is-liked" : "likes"}
-            aria-label={`${automobile.likes_count} отметок нравится`}>
-            <CarIcon name="heart" />
-            {automobile.likes_count}
-          </span>
+          {!onLike && <span className={likesClass} aria-label={`${automobile.likes_count} отметок нравится`}>
+            {likes}
+          </span>}
         </div>
         <Card.Body>
           <Card.Title as="h2">{automobile.name}</Card.Title>
@@ -34,6 +36,13 @@ export default function FuelConsumptionCard({ automobile, canDelete }: Props) {
           <span className="fuel-card-details">Подробнее</span>
         </Card.Body>
       </Link>
+      {onLike && (
+        <button type="button" className={`${likesClass} fuel-tile-like`} onClick={onLike}
+          aria-pressed={automobile.liked}
+          aria-label={`Нравится: ${automobile.name}, ${automobile.likes_count}`}>
+          {likes}
+        </button>
+      )}
       {canDelete && (
         <div className="fuel-card-actions"><DeleteFuelConsumptionButton automobile={automobile} /></div>
       )}

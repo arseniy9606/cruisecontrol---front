@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
 import type { FuelConsumption } from "../modules/fuel_consumptions";
+import { mockOnly } from "../deployment";
 import { formatFuel } from "../modules/fuel_consumptions";
 import { FUEL_TILES, fuelFeedPath } from "../Routes";
 import CarIcon from "../components/CarIcon";
@@ -49,19 +50,19 @@ export default function FuelFeedPage() {
     </main>
   );
 
-  return <FuelFeedCard key={automobile.id} automobile={automobile} authenticated={authenticated}
+  return <FuelFeedCard key={automobile.id} automobile={automobile} canLike={mockOnly || authenticated}
     onNext={() => nextAutomobile(automobile.id)}
     onLike={() => dispatch(setFuelConsumptionLike({ id: automobile.id, liked: !automobile.liked }))} />;
 }
 
 interface FuelFeedCardProps {
   automobile: FuelConsumption;
-  authenticated: boolean;
+  canLike: boolean;
   onNext: () => void;
   onLike: () => void;
 }
 
-function FuelFeedCard({ automobile, authenticated, onNext, onLike }: FuelFeedCardProps) {
+function FuelFeedCard({ automobile, canLike, onNext, onLike }: FuelFeedCardProps) {
   const [expanded, setExpanded] = useState(false);
   return (
     <main className="feed-page">
@@ -77,7 +78,7 @@ function FuelFeedCard({ automobile, authenticated, onNext, onLike }: FuelFeedCar
           <strong>{formatFuel(automobile.consumption_rate)}</strong>
           <small>л/100 км</small>
         </div>
-        {authenticated ? (
+        {canLike ? (
           <Button variant="link" className="feed-like" onClick={onLike} aria-pressed={automobile.liked}
             aria-label={automobile.liked ? "Убрать отметку «Нравится»" : "Поставить отметку «Нравится»"}>
             <CarIcon name="heart" />
