@@ -1,8 +1,8 @@
 const cachePrefix = "fuel-consumptions-pages:";
-const cacheName = cachePrefix + "00753c00d99f3984";
+const cacheName = cachePrefix + "5dda445ba264a081";
 const scope = self.registration.scope;
-const files = new Set(["DefaultImage.jpg","DefaultVideo.mp4","assets/index-DvnqZFof.js","assets/index-fxT_bs78.css","favicon.svg","fuel_consumptions/cars_minibus.jpg","fuel_consumptions/cars_minibus.mp4","fuel_consumptions/cars_sedan.jpg","fuel_consumptions/cars_sedan.mp4","fuel_consumptions/cars_suv.jpg","fuel_consumptions/cars_suv.mp4","fuel_consumptions/cars_truck.jpg","fuel_consumptions/cars_truck.mp4","icons/icon-192.png","icons/icon-512.png","index.html","manifest.webmanifest"].map((file) => new URL(file, scope).href));
-const pages = new Set(["","fuel_consumptions","fuel_consumptions/feed","fuel_consumptions/feed/1","fuel_consumptions/feed/2","fuel_consumptions/feed/3","fuel_consumptions/feed/4","fuel_consumptions/feed/5"]);
+const files = new Set(["DefaultImage.jpg","DefaultVideo.mp4","assets/index-CbIN8EZt.css","assets/index-DLODiVIN.js","favicon.svg","fuel_consumptions/cars_minibus.jpg","fuel_consumptions/cars_minibus.mp4","fuel_consumptions/cars_sedan.jpg","fuel_consumptions/cars_sedan.mp4","fuel_consumptions/cars_suv.jpg","fuel_consumptions/cars_suv.mp4","fuel_consumptions/cars_truck.jpg","fuel_consumptions/cars_truck.mp4","icons/icon-192.png","icons/icon-512.png","index.html","manifest.webmanifest"].map((file) => new URL(file, scope).href));
+const pages = new Set(["","fuel_consumptions","fuel_consumptions/feed","fuel_consumptions/feed/1","fuel_consumptions/feed/2","fuel_consumptions/feed/3","fuel_consumptions/feed/4"]);
 const index = new URL("index.html", scope).href;
 
 self.addEventListener("install", (event) => {
