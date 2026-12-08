@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
 import type { FuelConsumption } from "../modules/fuel_consumptions";
@@ -9,6 +9,7 @@ import CarIcon from "../components/CarIcon";
 import FuelVideo from "../components/FuelVideo";
 import { useFuelDispatch, useFuelSelector } from "../store";
 import { loadFuelConsumptionFeed, setFuelConsumptionLike } from "../store/fuelConsumptionThunks";
+import { useFuelRefresh } from "../store/useFuelRefresh";
 
 export default function FuelFeedPage() {
   const { id } = useParams();
@@ -27,6 +28,13 @@ export default function FuelFeedPage() {
     const request = dispatch(loadFuelConsumptionFeed({ id: id === undefined ? undefined : Number(id) }));
     return () => request.abort();
   }, [dispatch, authenticated, id]);
+
+  const automobileId = automobile?.id;
+  const refresh = useCallback(
+    () => dispatch(loadFuelConsumptionFeed({ id: automobileId, refresh: true })),
+    [dispatch, automobileId],
+  );
+  useFuelRefresh(refresh, automobileId !== undefined);
 
   const name = automobile?.name;
   useEffect(() => {

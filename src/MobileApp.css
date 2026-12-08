@@ -4,8 +4,8 @@
   --cars-ink: #21201f;
   --cars-muted: #73716d;
   --cars-surface: #f5f4f2;
-  --app-width: 1200px;
-  --feed-width: 840px;
+  --app-width: 430px;
+  --feed-width: var(--app-width);
   --nav-height: 85px;
   font-synthesis: none;
 }
@@ -50,8 +50,12 @@ input:focus-visible {
   position: relative;
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
+.mobile-app--adaptive {
+  --app-width: 1200px;
+  --feed-width: 840px;
+}
 .tiles-page {
-  padding: 28px clamp(16px, 4vw, 40px) 24px;
+  padding: 28px clamp(16px, 4%, 40px) 24px;
 }
 .eyebrow {
   font-size: 10px;
@@ -529,33 +533,33 @@ h2 {
   padding: 60px 20px;
 }
 @media (min-width: 640px) {
-  .tiles {
+  .mobile-app--adaptive .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
   }
-  .fuel-card .card-body {
+  .mobile-app--adaptive .fuel-card .card-body {
     padding: 16px;
   }
-  .fuel-card h2 {
+  .mobile-app--adaptive .fuel-card h2 {
     font-size: 16px;
   }
-  .feed-description {
+  .mobile-app--adaptive .feed-description {
     left: 32px;
     bottom: 32px;
   }
-  .feed-description h1 {
+  .mobile-app--adaptive .feed-description h1 {
     font-size: 36px;
   }
-  .feed-description p {
+  .mobile-app--adaptive .feed-description p {
     font-size: 15px;
   }
 }
 @media (min-width: 1024px) {
-  .tiles {
+  .mobile-app--adaptive .tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
   }
-  .feed-page {
+  .mobile-app--adaptive .feed-page {
     margin-top: 20px;
     height: calc(100dvh - var(--nav-height) - env(safe-area-inset-bottom) - 40px);
     border-radius: 22px;
@@ -593,7 +597,7 @@ h2 {
 .fuel-form-page {
   width: min(100%, 560px);
   margin-inline: auto;
-  padding: 28px clamp(16px, 4vw, 28px) 24px;
+  padding: 28px clamp(16px, 4%, 28px) 24px;
 }
 .fuel-form {
   display: grid;

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import type { FuelConsumptionRange } from "../modules/fuel_consumptions";
 import { mockOnly } from "../deployment";
 import ConsumptionFilter from "../components/ConsumptionFilter";
@@ -6,6 +6,7 @@ import FuelConsumptionCard from "../components/FuelConsumptionCard";
 import { useFuelDispatch, useFuelSelector } from "../store";
 import { applyFuelFilterRange } from "../store/fuelConsumptionsSlice";
 import { loadFuelConsumptions, setFuelConsumptionLike } from "../store/fuelConsumptionThunks";
+import { useFuelRefresh } from "../store/useFuelRefresh";
 
 export default function FuelTilesPage() {
   const dispatch = useFuelDispatch();
@@ -16,6 +17,9 @@ export default function FuelTilesPage() {
     const request = dispatch(loadFuelConsumptions());
     return () => request.abort();
   }, [dispatch, login, appliedRange]);
+
+  const refresh = useCallback(() => dispatch(loadFuelConsumptions({ refresh: true })), [dispatch]);
+  useFuelRefresh(refresh);
 
   function applyFilter(range: FuelConsumptionRange) {
     dispatch(applyFuelFilterRange(range));

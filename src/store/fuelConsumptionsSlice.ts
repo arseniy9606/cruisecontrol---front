@@ -49,14 +49,14 @@ const fuelConsumptionsSlice = createSlice({
         ...initialState, filterRange, appliedRange,
       }))
       .addCase(fuelUserLoggedOut, () => initialState)
-      .addCase(loadFuelConsumptions.pending, (state) => {
-        state.automobiles = null;
+      .addCase(loadFuelConsumptions.pending, (state, { meta }) => {
+        if (!meta.arg?.refresh) state.automobiles = null;
       })
       .addCase(loadFuelConsumptions.fulfilled, (state, { payload }) => {
         state.automobiles = payload;
       })
       .addCase(loadFuelConsumptionFeed.pending, (state, { meta }) => {
-        if (!meta.arg.next) state.feedAutomobile = null;
+        if (!meta.arg.next && !meta.arg.refresh) state.feedAutomobile = null;
       })
       .addCase(loadFuelConsumptionFeed.fulfilled, (state, { payload }) => {
         state.feedAutomobile = payload;

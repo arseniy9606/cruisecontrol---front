@@ -10,6 +10,11 @@ const thunks = [
   fuelThunks.deleteFuelConsumption,
   fuelThunks.setFuelConsumptionLike,
 ] as const;
+
+function isBackgroundRefresh(arg: unknown) {
+  return typeof arg === "object" && arg !== null && "refresh" in arg && arg.refresh === true;
+}
+
 const fuelInterfaceSlice = createSlice({
   name: "fuelInterface",
   initialState: { pending: 0, error: "" },
@@ -27,15 +32,18 @@ const fuelInterfaceSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addMatcher(isPending(...thunks), (state) => {
+      .addMatcher(isPending(...thunks), (state, { meta }) => {
+        if (isBackgroundRefresh(meta.arg)) return;
         state.pending += 1;
         state.error = "";
       })
-      .addMatcher(isAnyOf(...thunks.map((thunk) => thunk.settled)), (state) => {
-        state.pending -= 1;
+      .addMatcher(isAnyOf(...thunks.map((thunk) => thunk.settled)), (state, { meta }) => {
+        if (!isBackgroundRefresh(meta.arg)) state.pending -= 1;
       })
       .addMatcher(isRejected(...thunks), (state, action) => {
-        if (!action.meta.aborted) state.error = action.payload ?? "Ошибка запроса автомобилей.";
+        if (!action.meta.aborted && !isBackgroundRefresh(action.meta.arg)) {
+          state.error = action.payload ?? "Ошибка запроса автомобилей.";
+        }
       });
   },
 });

@@ -43,7 +43,7 @@ export default function App() {
   }
 
   return (
-    <div className="mobile-app">
+    <div className={mockOnly ? "mobile-app mobile-app--adaptive" : "mobile-app"}>
       <div inert={busy} aria-busy={busy}>
         {error && (
           <Alert variant="danger" className="fuel-request-error" dismissible

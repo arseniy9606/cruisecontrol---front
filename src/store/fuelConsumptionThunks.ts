@@ -16,9 +16,11 @@ const fuelThunk = createAsyncThunk.withTypes<{ state: FuelRootState; rejectValue
 const statusIs = (error: unknown, status: number) =>
   axios.isAxiosError(error) && error.response?.status === status;
 
+type FuelRefreshOptions = { refresh?: boolean };
+
 export const loadFuelConsumptions = fuelThunk(
   "fuelConsumptions/loadList",
-  async (_, { getState, signal, rejectWithValue }) => {
+  async (options: FuelRefreshOptions | undefined, { getState, signal, rejectWithValue }) => {
     const { fuelUser, fuelConsumptions } = getState();
     const { minimum, maximum } = fuelConsumptions.appliedRange;
     const consumption_min = minimum === "" ? undefined : Number(minimum);
@@ -33,9 +35,15 @@ export const loadFuelConsumptions = fuelThunk(
       const { data } = await fuelConsumptionApi.listFuelConsumptions(
         { consumption_min, consumption_max }, { signal },
       );
+      const latest = getState();
+      if (options?.refresh && (latest.fuelUser !== fuelUser ||
+        latest.fuelConsumptions.automobiles !== fuelConsumptions.automobiles ||
+        latest.fuelConsumptions.appliedRange !== fuelConsumptions.appliedRange)) {
+        return rejectWithValue("");
+      }
       return data.map(readFuelConsumption);
     } catch (error) {
-      if (!fuelUser.login && isFuelBackendUnavailable(error)) {
+      if (import.meta.env.DEV && !options?.refresh && !fuelUser.login && isFuelBackendUnavailable(error)) {
         return filterMock();
       }
       return rejectWithValue(fuelRequestError(error, "Не удалось загрузить автомобили."));
@@ -54,11 +62,17 @@ function mockFeed({ id, next }: FuelFeedQuery) {
 
 export const loadFuelConsumptionFeed = fuelThunk(
   "fuelConsumptions/loadFeed",
-  async (query: FuelFeedQuery, { getState, signal, rejectWithValue }) => {
+  async ({ refresh, ...query }: FuelFeedQuery & FuelRefreshOptions, { getState, signal, rejectWithValue }) => {
     if (mockOnly) {
       const car = mockFeed(query);
       return car && withPwaLike(car);
     }
+    const { fuelUser, fuelConsumptions } = getState();
+    const isStaleRefresh = () => {
+      const latest = getState();
+      return refresh && (latest.fuelUser !== fuelUser ||
+        latest.fuelConsumptions.feedAutomobile !== fuelConsumptions.feedAutomobile);
+    };
     try {
       let response;
       try {
@@ -68,9 +82,11 @@ export const loadFuelConsumptionFeed = fuelThunk(
         if (!query.next || !statusIs(error, 404)) throw error;
         response = await fuelConsumptionApi.getFuelConsumptionFeed({}, { signal });
       }
+      if (isStaleRefresh()) return rejectWithValue("");
       return readFuelConsumption(response.data);
     } catch (error) {
-      if (!getState().fuelUser.login && isFuelBackendUnavailable(error)) {
+      if (isStaleRefresh()) return rejectWithValue("");
+      if (import.meta.env.DEV && !refresh && !getState().fuelUser.login && isFuelBackendUnavailable(error)) {
         return mockFeed(query);
       }
       if (statusIs(error, 404)) return null;
